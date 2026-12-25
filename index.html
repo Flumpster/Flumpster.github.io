@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flump — Flumpster Projects</title>
+  <meta name="description" content="Apps by Flump: KlickDock, GitFlumped and PS5-WebUI-Finder." />
+  <link rel="icon" href="favicon.png" sizes="96x96" type="image/png" />
+  <link rel="icon" href="favicon.svg" sizes="any" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <style>
+    :root {
+      --fl-bg: #0d1117;
+      --fl-surface: #161b22;
+      --fl-border: #30363d;
+      --fl-text: #e6edf3;
+      --fl-muted: #8b949e;
+      --fl-blue: #2563eb;
+      --fl-red: #dc2626;
+      --fl-gold: #f59e0b;
+      --fl-nav-bg: rgba(13, 17, 23, 0.9);
+      --fl-logo-line: none;
+      --fl-link: #58a6ff;
+      --fl-blue-text: #93c5fd;
+      --fl-gold-text: #fcd34d;
+      --fl-red-text: #fca5a5;
+      color-scheme: dark;
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root {
+        --fl-bg: #ffffff;
+        --fl-surface: #f6f8fa;
+        --fl-border: #d0d7de;
+        --fl-text: #1f2328;
+        --fl-muted: #59636e;
+        --fl-nav-bg: rgba(255, 255, 255, 0.9);
+        --fl-logo-line: #000;
+        --fl-link: #0969da;
+        --fl-blue-text: #1d4ed8;
+        --fl-gold-text: #92400e;
+        --fl-red-text: #b91c1c;
+        color-scheme: light;
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--fl-bg);
+      color: var(--fl-text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .fl-container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Nav */
+    .fl-nav {
+      border-bottom: 1px solid var(--fl-border);
+      background: var(--fl-nav-bg);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .fl-nav-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 60px;
+    }
+    .fl-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--fl-text);
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: 0.02em;
+    }
+    /* Hairline outline, light theme only */
+    .fl-logo { stroke: var(--fl-logo-line); stroke-width: 0.85; paint-order: stroke; }
+    .fl-nav-links {
+      display: flex;
+      gap: 20px;
+    }
+    .fl-nav-links a {
+      color: var(--fl-muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: color 0.15s ease;
+    }
+    .fl-nav-links a:hover { color: var(--fl-text); }
+
+    /* Hero */
+    .fl-hero {
+      padding: 56px 0 44px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 32px;
+      border-bottom: 1px solid var(--fl-border);
+    }
+    .fl-avatar-wrap {
+      width: min(256px, 60vw);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      border: 3px solid var(--fl-blue);
+      background: var(--fl-surface);
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .fl-avatar-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      /* Keep the alt text for screen readers, but never paint it while loading */
+      color: transparent;
+      font-size: 0;
+      opacity: 0;
+    }
+    /* Take-off entrance: starts once the image has loaded (class fl-in) */
+    .fl-avatar-wrap.fl-in img { opacity: 1; }
+    @media (prefers-reduced-motion: no-preference) {
+      .fl-avatar-wrap.fl-in img { animation: fl-fly 1.15s both; }
+    }
+    @keyframes fl-fly {
+      0% { transform: translateY(110%) scale(.8); animation-timing-function: cubic-bezier(.15, .7, .3, 1); }
+      62% { transform: translateY(-6%) scale(1.14); animation-timing-function: ease-in-out; }
+      100% { transform: none; }
+    }
+    .fl-hero-text { flex: 1; min-width: 260px; }
+    .fl-hero-text h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+    .fl-handle {
+      color: var(--fl-muted);
+      font-size: 1rem;
+      margin-bottom: 10px;
+    }
+    .fl-hero-text p.fl-bio {
+      color: var(--fl-text);
+      font-size: 1.02rem;
+      margin-bottom: 12px;
+      max-width: 580px;
+    }
+    .fl-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      color: var(--fl-muted);
+      font-size: 0.88rem;
+      margin-bottom: 16px;
+    }
+    .fl-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .fl-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border-radius: 6px;
+      border: 1px solid var(--fl-border);
+      background: var(--fl-surface);
+      color: var(--fl-text);
+      letter-spacing: 0.02em;
+    }
+    .fl-badge-blue { border-color: var(--fl-blue); color: var(--fl-blue-text); }
+    .fl-badge-gold { border-color: var(--fl-gold); color: var(--fl-gold-text); }
+    .fl-badge-red  { border-color: var(--fl-red);  color: var(--fl-red-text); }
+
+    .fl-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .fl-btn {
+      display: inline-block;
+      padding: 9px 18px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: opacity 0.15s ease, border-color 0.15s ease;
+    }
+    .fl-btn-primary {
+      background: var(--fl-blue);
+      color: #fff;
+    }
+    .fl-btn-primary:hover { opacity: 0.9; }
+    .fl-btn-secondary {
+      background: var(--fl-surface);
+      color: var(--fl-text);
+      border: 1px solid var(--fl-border);
+    }
+    .fl-btn-secondary:hover { border-color: var(--fl-muted); }
+
+    /* Projects */
+    .fl-section { padding: 48px 0; }
+    .fl-section-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 24px;
+      color: var(--fl-text);
+    }
+    .fl-card {
+      background: var(--fl-surface);
+      border: 1px solid var(--fl-border);
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+    .fl-card-banner {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-bottom: 1px solid var(--fl-border);
+      background: var(--fl-bg);
+    }
+    .fl-card-body { padding: 24px; }
+    .fl-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .fl-card-head a {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--fl-link);
+      text-decoration: none;
+    }
+    .fl-card-head a:hover { text-decoration: underline; }
+    .fl-card-desc {
+      color: var(--fl-muted);
+      margin-bottom: 14px;
+      font-size: 0.95rem;
+      border-left: 3px solid var(--fl-border);
+      padding-left: 12px;
+    }
+    .fl-list {
+      margin: 0 0 16px 18px;
+      color: var(--fl-text);
+      font-size: 0.9rem;
+    }
+    .fl-list li { margin-bottom: 6px; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, monospace;
+      font-size: 0.85em;
+      background: rgba(110, 118, 129, 0.2);
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+
+    .fl-stars { height: 20px; vertical-align: middle; }
+    a:focus-visible { outline: 2px solid var(--fl-link); outline-offset: 3px; }
+    .fl-section { scroll-margin-top: 60px; }
+
+    /* Footer */
+    .fl-footer {
+      border-top: 1px solid var(--fl-border);
+      padding: 28px 0 40px;
+      color: var(--fl-muted);
+      font-size: 0.85rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .fl-footer a {
+      color: var(--fl-muted);
+      text-decoration: none;
+      margin-left: 16px;
+    }
+    .fl-footer a:hover { color: var(--fl-text); }
+  </style>
+  <noscript><style>.fl-avatar-wrap img { opacity: 1; }</style></noscript>
+</head>
+<body>
+
+  <header class="fl-nav">
+    <div class="fl-container fl-nav-inner">
+      <a class="fl-brand" href="#">
+        <svg class="fl-logo" width="28" height="32" viewBox="0 0 28 32" aria-hidden="true">
+          <polygon points="2,4.8 9,11.8 9,29 2,29" fill="#2f7bff"/>
+          <polygon points="3,3 26,3 24,10 10,10" fill="#e0201f"/>
+          <polygon points="11,13 22,13 20,20 11,20" fill="#ffc91f"/>
+        </svg>
+        <span>Flumpster</span>
+      </a>
+      <nav class="fl-nav-links">
+        <a href="#projects">Projects</a>
+        <a href="https://github.com/Flumpster" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="fl-container">
+    <section class="fl-hero">
+      <div class="fl-avatar-wrap">
+        <img src="screenshots/avatar-cutout.webp" width="512" height="512" alt="Flumpster avatar" onload="this.parentElement.classList.add('fl-in')" />
+      </div>
+      <div class="fl-hero-text">
+        <h1>Flump</h1>
+        <div class="fl-handle">Flumpster</div>
+        <p class="fl-bio">Building KlickDock, GitFlumped &amp; PS5-WebUI-Finder — Android, Windows &amp; Linux.</p>
+        <div class="fl-meta">
+          <span>Wales, UK</span>
+        </div>
+        <div class="fl-badges">
+          <span class="fl-badge fl-badge-gold">3 Public Repos</span>
+        </div>
+        <div class="fl-actions">
+          <a class="fl-btn fl-btn-primary" href="#projects">View Projects</a>
+          <a class="fl-btn fl-btn-secondary" href="https://github.com/Flumpster" target="_blank" rel="noopener">GitHub Profile</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="projects" class="fl-section">
+      <h2 class="fl-section-title">Featured Projects</h2>
+
+      <article class="fl-card">
+        <picture>
+          <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Flumpster/KlickDock/HEAD/docs/banner-light.png">
+          <img class="fl-card-banner" src="https://raw.githubusercontent.com/Flumpster/KlickDock/HEAD/docs/banner.png" alt="KlickDock banner"
+               onerror="this.parentElement.style.display='none';" />
+        </picture>
+        <div class="fl-card-body">
+          <div class="fl-card-head">
+            <a href="https://github.com/Flumpster/KlickDock" target="_blank" rel="noopener">01 · KlickDock</a>
+            <div class="fl-badges" style="margin:0;">
+              <span class="fl-badge fl-badge-blue">Kotlin</span>
+              <img class="fl-stars" src="https://img.shields.io/github/stars/Flumpster/KlickDock?style=flat&amp;color=f5c518&amp;logo=github" alt="KlickDock stars" />
+              <span class="fl-badge">All Rights Reserved</span>
+            </div>
+          </div>
+          <p class="fl-card-desc">A local-first Android link manager with a tabbed browser, ad/tracker blocking, and a built-in encrypted password vault—no accounts, ads, or tracking.</p>
+          <ul class="fl-list">
+            <li><strong>Link library &amp; organisation</strong> — Save links from any app or clipboard, fetch previews and strip tracking parameters, nest folders, add tags, pin favourites, manage a reading list, and run duplicate/dead-link checks</li>
+            <li><strong>Built-in tabbed browser</strong> — Supports private tabs, desktop mode, local network addresses, HTTPS-only mode, cookie banner hiding, and uBlock Origin/EasyList filter lists</li>
+            <li><strong>On-device password manager</strong> — Stores logins, cards, identities, secure notes, and TOTP codes with AES-256 encryption, autofill in the built-in browser, and Bitwarden/CSV import</li>
+            <li><strong>Phone &amp; tablet layouts</strong> — Dark and light themes, custom card art with a built-in editor, a locked private folder, and automatic GitHub release checks</li>
+          </ul>
+          <a class="fl-btn fl-btn-secondary" href="https://github.com/Flumpster/KlickDock/releases/latest" target="_blank" rel="noopener">Download Latest APK</a>
+        </div>
+      </article>
+      
+      <article class="fl-card">
+        <picture>
+          <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Flumpster/GitFlumped/HEAD/assets/header-light.png">
+          <img class="fl-card-banner" src="https://raw.githubusercontent.com/Flumpster/GitFlumped/HEAD/assets/header.png" alt="GitFlumped banner"
+               onerror="this.parentElement.style.display='none';" />
+        </picture>
+        <div class="fl-card-body">
+          <div class="fl-card-head">
+            <a href="https://github.com/Flumpster/GitFlumped" target="_blank" rel="noopener">02 · GitFlumped</a>
+            <div class="fl-badges" style="margin:0;">
+              <span class="fl-badge fl-badge-gold">Java</span>
+              <span class="fl-badge fl-badge-blue">Android</span>
+              <span class="fl-badge">MIT</span>
+              <img class="fl-stars" src="https://img.shields.io/github/stars/Flumpster/GitFlumped?style=flat&amp;color=f5c518&amp;logo=github" alt="GitFlumped stars" />
+            </div>
+          </div>
+          <p class="fl-card-desc">GitHub Desktop on Android. Unofficial, ported by Flump. GitHub Desktop's React interface running natively on Android inside a WebView, paired with a bundled <code>git</code> binary and native shims.</p>
+          <ul class="fl-list">
+            <li><strong>Full Desktop workflow</strong> — Clone, commit, branches, history, diffs, pull requests, stash, worktrees, and GitHub sign-in backed by a foreground service for long jobs.</li>
+            <li><strong>Touch-ready code editor</strong> — Full-screen editor with tabs, file tree, syntax highlighting, Find/Go to line, undo/redo, wrap, A−/A+ sizing, and an extra symbol/key row.</li>
+            <li><strong>Mobile-first ergonomics</strong> — Responsive phone layout with editable drag handles, pinch/View zoom, in-app Trash (30-day retention), and favourite "Open with" apps.</li>
+            <li><strong>Built-in terminal &amp; updates</strong> — Opens a repository-scoped terminal shell and checks/verifies new APKs against <code>SHA256SUMS-android.txt</code>.</li>
+          </ul>
+          <a class="fl-btn fl-btn-secondary" href="https://github.com/Flumpster/GitFlumped/releases/latest" target="_blank" rel="noopener">Download Latest APK</a>
+        </div>
+      </article>
+
+      <article class="fl-card">
+        <picture>
+          <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Flumpster/PS5-WebUI-Finder/HEAD/docs/banner-light.png">
+          <img class="fl-card-banner" src="https://raw.githubusercontent.com/Flumpster/PS5-WebUI-Finder/HEAD/docs/banner.png" alt="PS5-WebUI-Finder banner"
+               onerror="this.parentElement.style.display='none';" />
+        </picture>
+        <div class="fl-card-body">
+          <div class="fl-card-head">
+            <a href="https://github.com/Flumpster/PS5-WebUI-Finder" target="_blank" rel="noopener">03 · PS5-WebUI-Finder</a>
+            <div class="fl-badges" style="margin:0;">
+              <span class="fl-badge fl-badge-blue">Android | Win | Linux</span>
+              <span class="fl-badge">JavaScript</span>
+              <img class="fl-stars" src="https://img.shields.io/github/stars/Flumpster/PS5-WebUI-Finder?style=flat&amp;color=f5c518&amp;logo=github" alt="PS5-WebUI-Finder stars" />
+              <span class="fl-badge">MIT</span>
+            </div>
+          </div>
+          <p class="fl-card-desc">Discover active web interfaces running on your PS5 over your home network and jump straight into them without typing IPs and ports by hand.</p>
+          <ul class="fl-list">
+            <li><strong>Port &amp; console discovery</strong> — Finds consoles via UDP discovery, scans known ports with response timings, supports HTTPS and custom paths, and optionally probes common or all ports for unknown apps</li>
+            <li><strong>Multi-console management</strong> — Save multiple consoles with online/rest/offline indicators, auto-update IPs when DHCP changes, and watch for apps to start with a bell alert</li>
+            <li><strong>Tabbed &amp; external launching</strong> — Open apps in a rememberable tabbed browser (top or side tabs, info bar, Android app shortcuts, desktop hotkeys) or hand off to your system browser</li>
+            <li><strong>Adaptive multiplatform UI</strong> — Phone, tablet two-pane, and wide-window overview layouts with dark/light themes, pin/sort/filter controls, and self-updating builds</li>
+          </ul>
+          <a class="fl-btn fl-btn-secondary" href="https://github.com/Flumpster/PS5-WebUI-Finder/releases/latest" target="_blank" rel="noopener">Download Latest Release</a>
+        </div>
+      </article>
+
+    </section>
+
+    <footer class="fl-footer">
+      <span>© 2026 Flumpster • Built for GitHub Pages</span>
+      <div>
+        <a href="https://github.com/Flumpster" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/Flumpster/KlickDock" target="_blank" rel="noopener">KlickDock</a>
+        <a href="https://github.com/Flumpster/GitFlumped" target="_blank" rel="noopener">GitFlumped</a>
+        <a href="https://github.com/Flumpster/PS5-WebUI-Finder" target="_blank" rel="noopener">PS5-WebUI-Finder</a>
+      </div>
+    </footer>
+  </main>
+
+</body>
+</html>
